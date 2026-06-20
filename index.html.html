@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz App</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(blue,purple,rgba(238, 238, 6, 0.671));
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    
+}
+
+.quiz-container{
+    width:600px;
+    max-width:90%;
+    padding:35px;
+    border-radius:20px;
+    background:rgba(236, 121, 121, 0.08);
+    border:1px solid rgba(68, 13, 13, 0.2);
+    box-shadow:0 15px 40px rgba(0,0,0,0.4);
+    text-align:center;
+    color:white;
+}
+
+h1{
+    color:#eceef0;
+    margin-bottom:20px;
+}
+
+.progress-bar{
+    width:100%;
+    height:10px;
+    background:rgba(43, 84, 218, 0.514);
+    border-radius:10px;
+    overflow:hidden;
+    margin-bottom:20px;
+}
+
+.progress{
+    width:0%;
+    height:100%;
+    background:#60a5fa;
+    transition:0.5s;
+}
+
+.score-box{
+    margin-bottom:20px;
+    color:#cbd5e1;
+}
+
+#question{
+    font-size:24px;
+    margin:20px 0;
+}
+
+.btn{
+    width:100%;
+    padding:14px;
+    margin:10px 0;
+    border:none;
+    border-radius:12px;
+    background:rgba(255,255,255,0.12);
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.btn:hover{
+    background:#3b82f6;
+    transform:translateY(-2px);
+}
+
+#next-btn{
+    background:#22c55e;
+    color:white;
+    border:none;
+    padding:12px 25px;
+    border-radius:10px;
+    cursor:pointer;
+    margin-top:15px;
+    display:none;
+    font-size:16px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+
+    <h1>QUIZ APP</h1>
+    <h3>Test Your Knowledge, Challenge Your brain!</h3>
+
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div class="score-box">
+        learn while you play!5
+    </div>
+
+    <h2 id="question"></h2>
+
+    <div id="answer-buttons"></div>
+
+    <button id="next-btn">Next Question</button>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+question:"What does SEO stand for?",
+answers:[
+{text:"Search Engine Optimization", correct:true},
+{text:"Social Engine Optimization", correct:false},
+{text:"Search Email Option", correct:false},
+{text:"Site Engagement Output", correct:false}
+]
+},
+
+{
+question:"Which platform is best for professional networking?",
+answers:[
+{text:"Instagram", correct:false},
+{text:"LinkedIn", correct:true},
+{text:"TikTok", correct:false},
+{text:"Snapchat", correct:false}
+]
+},
+
+{
+question:"What is PPC?",
+answers:[
+{text:"Pay Per Click", correct:true},
+{text:"Page Promotion Code", correct:false},
+{text:"Post Per Campaign", correct:false},
+{text:"Paid Public Content", correct:false}
+]
+},
+
+{
+question:"Which tool is used to measure website traffic?",
+answers:[
+{text:"Google Analytics", correct:true},
+{text:"Canva", correct:false},
+{text:"Photoshop", correct:false},
+{text:"Excel", correct:false}
+]
+},
+
+{
+question:"Email marketing is mainly used for?",
+answers:[
+{text:"Customer Communication", correct:true},
+{text:"Video Editing", correct:false},
+{text:"Graphic Design", correct:false},
+{text:"Programming", correct:false}
+]
+}
+
+];
+
+const questionElement = document.getElementById("question");
+const answerButtons = document.getElementById("answer-buttons");
+const nextButton = document.getElementById("next-btn");
+const progressBar = document.getElementById("progress");
+
+let currentQuestionIndex = 0;
+let score = 0;
+
+function startQuiz(){
+    currentQuestionIndex = 0;
+    score = 0;
+    nextButton.innerHTML = "Next Question";
+    showQuestion();
+}
+
+function showQuestion(){
+
+    resetState();
+
+    let currentQuestion = questions[currentQuestionIndex];
+
+    questionElement.innerHTML =
+    (currentQuestionIndex + 1) + ". " +
+    currentQuestion.question;
+
+    progressBar.style.width =
+    (currentQuestionIndex / questions.length) * 100 + "%";
+
+    currentQuestion.answers.forEach(answer => {
+
+        const button = document.createElement("button");
+
+        button.innerHTML = answer.text;
+
+        button.classList.add("btn");
+
+        answerButtons.appendChild(button);
+
+        button.addEventListener("click", () => {
+            selectAnswer(answer.correct, button);
+        });
+
+    });
+}
+
+function resetState(){
+    nextButton.style.display = "none";
+    answerButtons.innerHTML = "";
+}
+
+function selectAnswer(correct, button){
+
+    if(correct){
+        button.style.background = "green";
+        score++;
+    }else{
+        button.style.background = "red";
+    }
+
+    Array.from(answerButtons.children).forEach(btn=>{
+        btn.disabled = true;
+    });
+
+    nextButton.style.display = "inline-block";
+}
+
+nextButton.addEventListener("click", () => {
+
+    currentQuestionIndex++;
+
+    if(currentQuestionIndex < questions.length){
+        showQuestion();
+    }else{
+        showScore();
+    }
+
+});
+
+function showScore(){
+
+    progressBar.style.width = "100%";
+
+    questionElement.innerHTML =
+    `🎉 Quiz Completed! <br><br>
+     Your Score: ${score} / ${questions.length}`;
+
+    answerButtons.innerHTML = "";
+
+    nextButton.innerHTML = "Restart Quiz";
+    nextButton.style.display = "inline-block";
+    nextButton.onclick = startQuiz;
+}
+
+startQuiz();
+
+</script>
+
+</body>
+</html>
